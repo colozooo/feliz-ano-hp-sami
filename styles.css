@@ -1,0 +1,2752 @@
+:root {
+  --bg: #0e0b16;
+  --bg-deep: #090611;
+  --bg-card: rgba(20, 15, 32, 0.9);
+  --bg-card-solid: #161026;
+  --gold: #d4af37;
+  --gold-light: #f6e27a;
+  --gold-dim: rgba(212, 175, 55, 0.35);
+  --parchment: #f4e8c1;
+  --parchment-deep: #e2cfa0;
+  --parchment-edge: #c7ad73;
+  --ink: #2b1d0e;
+  --ink-soft: #5c4328;
+  --crimson: #8f1d24;
+  --crimson-bright: #b92b34;
+  --crimson-dark: #5e1015;
+  --shadow-gold: 0 0 32px rgba(212, 175, 55, 0.16);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --turntable-offset: 14px;
+  --turntable-size: 66px;
+
+  /* ==========================================
+     AJUSTE RÁPIDO DEL TAMAÑO DEL ÁLBUM
+     Edita estos valores para probar tamaños en PC o móvil
+     ========================================== */
+  --album-pc-width: 620px;                         /* Ancho máximo del álbum en PC (ej: 560px, 640px, 720px) */
+  --album-pc-height: clamp(500px, calc(100dvh - 110px), 980px); /* Alto del álbum en PC */
+  --album-mobile-height: clamp(450px, calc(100dvh - 104px), 575px); /* Alto del álbum en móvil */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: radial-gradient(circle at top, #1f1738 0%, #120d21 48%, var(--bg-deep) 100%);
+  color: var(--parchment);
+  font-family: 'Crimson Text', Georgia, serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.55;
+}
+
+body.is-intro {
+  overflow: hidden;
+}
+
+/* Capas de canvas mágicos detrás de las tarjetas */
+#magic-canvas,
+#patronus-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-wrap {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 84px 16px 48px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-wrap.is-hidden-for-intro {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+/* En cuenta regresiva móvil deja amplio espacio inferior para los Patronus */
+body.is-countdown .page-wrap {
+  justify-content: flex-start;
+  padding-top: clamp(82px, 12vh, 132px);
+  padding-bottom: clamp(190px, 32vh, 280px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================
+   TOCADISCOS FLOTANTE (CENTRO EN INTRO -> ESQUINA SUP. IZQ)
+   ========================================== */
+.mini-turntable {
+  position: fixed;
+  top: var(--turntable-offset);
+  left: var(--turntable-offset);
+  z-index: 45;
+  width: var(--turntable-size);
+  height: var(--turntable-size);
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.58);
+  background: linear-gradient(155deg, rgba(44, 27, 22, 0.9), rgba(18, 12, 26, 0.94));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 175, 55, 0.16);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease,
+    border-color 0.35s ease,
+    opacity 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Estado inicial: único icono en el centro exacto de la pantalla */
+.mini-turntable.is-intro-center {
+  transform: translate3d(
+      calc(50vw - var(--turntable-offset) - var(--turntable-size) / 2),
+      calc(50vh - var(--turntable-offset) - var(--turntable-size) / 2),
+      0
+    )
+    scale(2.15);
+  border-color: rgba(246, 226, 122, 0.85);
+  animation: introTurntablePulse 2.8s ease-in-out infinite;
+}
+
+.mini-turntable.is-intro-center:hover {
+  transform: translate3d(
+      calc(50vw - var(--turntable-offset) - var(--turntable-size) / 2),
+      calc(50vh - var(--turntable-offset) - var(--turntable-size) / 2),
+      0
+    )
+    scale(2.26);
+}
+
+.mini-turntable.is-intro-center:active {
+  transform: translate3d(
+      calc(50vw - var(--turntable-offset) - var(--turntable-size) / 2),
+      calc(50vh - var(--turntable-offset) - var(--turntable-size) / 2),
+      0
+    )
+    scale(2.04);
+}
+
+@keyframes introTurntablePulse {
+  0%, 100% {
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.65),
+      0 0 24px rgba(212, 175, 55, 0.34),
+      0 0 0 0 rgba(212, 175, 55, 0.38);
+  }
+  50% {
+    box-shadow:
+      0 12px 34px rgba(0, 0, 0, 0.7),
+      0 0 34px rgba(246, 226, 122, 0.52),
+      0 0 0 11px rgba(212, 175, 55, 0);
+  }
+}
+
+.mini-turntable:not(.is-intro-center):hover {
+  transform: translate3d(0, 0, 0) scale(1.06);
+  border-color: var(--gold-light);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 22px rgba(212, 175, 55, 0.34);
+  transition: transform 0.22s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.mini-turntable:not(.is-intro-center):active {
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transition: transform 0.14s ease;
+}
+
+.mini-turntable.is-playing:not(.is-intro-center) {
+  border-color: rgba(246, 226, 122, 0.78);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 22px rgba(212, 175, 55, 0.34);
+}
+
+.mini-turntable.is-muted {
+  opacity: 0.72;
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+.mini-platter {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a211d 58%, #9b7726 96%, #f6e27a 100%);
+  padding: 2.5px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-2px);
+}
+
+.mini-vinyl {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #17171d 0%, #0d0d11 58%, #1d1b24 63%, #0b0b0e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: spinVinyl 7s linear infinite;
+  animation-play-state: paused;
+}
+
+.mini-turntable.is-playing .mini-vinyl {
+  animation-play-state: running;
+}
+
+.mini-vinyl-grooves {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 0.8px,
+    transparent 1.6px,
+    transparent 3.2px
+  );
+}
+
+.mini-vinyl-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    transparent 0deg,
+    rgba(246, 226, 122, 0.22) 38deg,
+    transparent 78deg,
+    transparent 185deg,
+    rgba(255, 255, 255, 0.14) 220deg,
+    transparent 265deg
+  );
+}
+
+.mini-vinyl-label {
+  position: relative;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #f5df8c, #c8972c 70%, #865e14 100%);
+  border: 1px solid #593b0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-vinyl-spindle {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #14101c;
+  border: 1px solid #f6e27a;
+}
+
+.mini-tonearm {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 22px;
+  height: 46px;
+  transform-origin: 15px 7px;
+  transform: rotate(-28deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.mini-turntable.is-playing .mini-tonearm {
+  transform: rotate(3deg);
+}
+
+.mini-tonearm-base {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f8e48c, #b58620 65%, #5b3e0b 100%);
+  border: 1px solid #3c2807;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.mini-tonearm-arm {
+  position: absolute;
+  top: 9px;
+  right: 6px;
+  width: 2px;
+  height: 30px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8b6618, #f7e38c, #8b6618);
+  transform: rotate(12deg);
+  transform-origin: top center;
+}
+
+.mini-tonearm-head {
+  position: absolute;
+  bottom: 4px;
+  left: 5px;
+  width: 5px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: linear-gradient(135deg, #f6e27a, #8d6414);
+  border: 1px solid #3a2608;
+  transform: rotate(28deg);
+}
+
+.mini-mute-badge {
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.mini-turntable.is-muted .mini-mute-badge {
+  opacity: 1;
+}
+
+.mini-mute-badge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(246, 175, 165, 0.85), transparent);
+  transform: rotate(-42deg);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes spinVinyl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Tipografía base */
+h1, h2, h3, h4 {
+  font-family: 'Cinzel', Georgia, serif;
+  color: var(--gold);
+  letter-spacing: 0.03em;
+}
+
+/* Tarjetas mágicas */
+.card {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(26, 19, 43, 0.9), rgba(16, 12, 27, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: var(--radius-lg);
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: var(--shadow-gold), inset 0 0 24px rgba(212, 175, 55, 0.05);
+  backdrop-filter: blur(8px);
+  position: relative;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  border-radius: calc(var(--radius-lg) - 5px);
+  pointer-events: none;
+}
+
+.card--narrow {
+  max-width: 430px;
+}
+
+.step-fade-out {
+  opacity: 0 !important;
+  transform: scale(0.96) translateY(-8px) !important;
+  pointer-events: none;
+}
+
+.step-fade-in {
+  animation: fadeSlideUp 0.65s ease both;
+}
+
+.crest-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--gold-light);
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+}
+
+.subtitle {
+  margin-top: 8px;
+  font-size: 1.08rem;
+  color: rgba(244, 232, 193, 0.88);
+}
+
+/* ===========================
+   PASO 1: CUENTA REGRESIVA
+   =========================== */
+.timer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 24px 0 18px;
+}
+
+.time-box {
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 12px;
+  padding: 12px 4px;
+  box-shadow: inset 0 0 14px rgba(212, 175, 55, 0.06);
+}
+
+.time-box span {
+  display: block;
+  font-size: 1.65rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  color: var(--gold-light);
+  text-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+}
+
+.time-box small {
+  font-size: 0.78rem;
+  opacity: 0.82;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ready-msg {
+  margin: 18px 0 10px;
+  font-size: 1.15rem;
+  color: var(--gold-light);
+  font-style: italic;
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 55%, #b58d24 100%);
+  color: #161024;
+  border: none;
+  padding: 12px 26px;
+  border-radius: 999px;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  margin-top: 10px;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(212, 175, 55, 0.45);
+  filter: brightness(1.05);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--gold-light);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-ghost:hover {
+  background: rgba(212, 175, 55, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-link-subtle {
+  margin-top: 14px;
+  background: transparent;
+  border: none;
+  color: rgba(244, 232, 193, 0.4);
+  font-family: 'Crimson Text', serif;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.btn-link-subtle:hover {
+  color: var(--gold);
+}
+
+/* ===========================
+   PASO 2: TECLADO NUMÉRICO
+   =========================== */
+.pin-dots {
+  font-size: 1.9rem;
+  letter-spacing: 12px;
+  margin: 18px 0 8px;
+  color: var(--gold-light);
+  min-height: 40px;
+  text-indent: 12px;
+}
+
+.pin-error {
+  color: #ff8b8b;
+  font-size: 0.94rem;
+  min-height: 22px;
+  margin-bottom: 10px;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 268px;
+  margin: 0 auto;
+}
+
+.key {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  color: var(--parchment);
+  font-family: 'Cinzel', serif;
+  font-size: 1.3rem;
+  padding: 14px;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+}
+
+.key:hover {
+  background: rgba(212, 175, 55, 0.14);
+  border-color: var(--gold-light);
+}
+
+.key:active {
+  background: rgba(212, 175, 55, 0.28);
+  transform: scale(0.96);
+}
+
+.key--action {
+  color: #f4b7b7;
+  font-size: 1.05rem;
+}
+
+.key--confirm {
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--gold-light);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.pin-hint {
+  margin-top: 18px;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: rgba(244, 232, 193, 0.65);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.shake {
+  animation: shake 0.38s ease;
+}
+
+/* ==========================================
+   PASO 2.5: BOTÓN DEL MAPA / JURAMENTO
+   ========================================== */
+.oath-stage {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 8px;
+  animation: fadeSlideUp 0.7s ease both;
+}
+
+.oath-seal-btn {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 26px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(212, 175, 55, 0.75);
+  background:
+    radial-gradient(circle at top, rgba(64, 42, 102, 0.72), rgba(18, 12, 30, 0.94));
+  color: var(--gold-light);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1rem, 4.2vw, 1.24rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  text-align: center;
+  cursor: pointer;
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(212, 175, 55, 0.22),
+    inset 0 0 22px rgba(212, 175, 55, 0.08);
+  backdrop-filter: blur(8px);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.45s ease;
+  animation: oathGlow 3.4s ease-in-out infinite;
+}
+
+.oath-seal-btn::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+.oath-seal-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--gold-light);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.6),
+    0 0 38px rgba(246, 226, 122, 0.38),
+    inset 0 0 26px rgba(212, 175, 55, 0.14);
+}
+
+.oath-seal-btn:active {
+  transform: scale(0.98);
+}
+
+.oath-seal-ornament {
+  font-size: 0.95rem;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+.oath-seal-btn.is-unfolding {
+  animation: none;
+  opacity: 0;
+  transform: scaleX(1.12) scaleY(0.86);
+  pointer-events: none;
+}
+
+/* ==========================================
+   PASO FINAL: DESPEDIDA CERRADA (SIN REAPERTURA)
+   ========================================== */
+.farewell-stage {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 8px;
+  animation: fadeSlideUp 0.9s ease both;
+}
+
+.farewell-card {
+  position: relative;
+  width: 100%;
+  padding: 36px 26px 30px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(212, 175, 55, 0.65);
+  background: radial-gradient(circle at top, rgba(58, 39, 92, 0.72), rgba(16, 11, 28, 0.94));
+  text-align: center;
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.58),
+    0 0 30px rgba(212, 175, 55, 0.2),
+    inset 0 0 24px rgba(212, 175, 55, 0.08);
+  backdrop-filter: blur(8px);
+  user-select: none;
+}
+
+.farewell-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+.farewell-ornament {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+  opacity: 0.9;
+}
+
+.farewell-message {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.18rem, 4.8vw, 1.48rem);
+  font-weight: 600;
+  color: var(--gold-light);
+  line-height: 1.5;
+  text-shadow: 0 0 18px rgba(212, 175, 55, 0.34);
+}
+
+.farewell-sub {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.75rem;
+  color: rgba(244, 232, 193, 0.85);
+}
+
+@keyframes oathGlow {
+  0%, 100% {
+    box-shadow:
+      0 12px 34px rgba(0, 0, 0, 0.55),
+      0 0 24px rgba(212, 175, 55, 0.18),
+      inset 0 0 20px rgba(212, 175, 55, 0.06);
+  }
+  50% {
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.58),
+      0 0 36px rgba(246, 226, 122, 0.34),
+      inset 0 0 28px rgba(212, 175, 55, 0.12);
+  }
+}
+
+/* ==========================================
+   PASO 3: EXPERIENCIA VERTICAL (MAPA / PERGAMINO)
+   ========================================== */
+.experience {
+  width: 100%;
+  max-width: var(--album-pc-width);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 8px 0 24px;
+  transform-origin: top center;
+}
+
+/* Animación de despliegue tipo Mapa del Merodeador / Pergamino abriéndose */
+.experience.is-map-opening {
+  animation: mapUnfurlOpen 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Animación de plegado al pulsar "Travesura realizada ✨" */
+.experience.is-map-closing {
+  animation: mapFoldClose 0.82s cubic-bezier(0.55, 0.05, 0.68, 0.53) forwards;
+  pointer-events: none;
+}
+
+@keyframes mapUnfurlOpen {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) scaleX(0.32) scaleY(0.86) rotateX(12deg);
+    clip-path: inset(0 38% 68% 38% round 20px);
+    filter: brightness(1.35) blur(3px);
+  }
+  42% {
+    opacity: 0.92;
+    transform: perspective(1200px) scaleX(1) scaleY(0.95) rotateX(4deg);
+    clip-path: inset(0 0 42% 0 round 18px);
+    filter: brightness(1.12) blur(0.6px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) scaleX(1) scaleY(1) rotateX(0deg);
+    clip-path: inset(0 0 0 0 round 0);
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes mapFoldClose {
+  0% {
+    opacity: 1;
+    transform: perspective(1200px) scaleX(1) scaleY(1);
+    clip-path: inset(0 0 0 0 round 0);
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: perspective(1200px) scaleX(0.94) scaleY(0.94);
+    clip-path: inset(0 8% 38% 8% round 18px);
+    filter: brightness(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1200px) scaleX(0.28) scaleY(0.82);
+    clip-path: inset(0 40% 72% 40% round 22px);
+    filter: brightness(1.4) blur(3px);
+  }
+}
+
+.hero-card {
+  padding: 36px 24px 30px;
+  background: radial-gradient(circle at top, rgba(61, 41, 97, 0.68), rgba(18, 13, 30, 0.95));
+}
+
+.hero-kicker {
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  opacity: 0.9;
+  margin-bottom: 12px;
+}
+
+.hero-title {
+  font-size: clamp(1.75rem, 6vw, 2.35rem);
+  line-height: 1.2;
+  text-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+}
+
+.hero-lead {
+  margin-top: 14px;
+  font-size: 1.12rem;
+  color: rgba(244, 232, 193, 0.9);
+}
+
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px auto 14px;
+  max-width: 240px;
+}
+
+.ornament-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.ornament-divider i {
+  font-style: normal;
+  color: var(--gold-light);
+  font-size: 0.95rem;
+}
+
+.scroll-cue {
+  font-size: 0.92rem;
+  font-style: italic;
+  color: rgba(246, 226, 122, 0.8);
+  animation: gentleFloat 2.6s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.75; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+
+.section-card {
+  padding: 30px 22px;
+}
+
+.section-header {
+  margin-bottom: 22px;
+}
+
+.section-tag {
+  display: inline-block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  opacity: 0.82;
+  margin-bottom: 6px;
+}
+
+.section-header h3 {
+  font-size: 1.48rem;
+}
+
+.section-desc {
+  margin-top: 6px;
+  font-size: 1.02rem;
+  color: rgba(244, 232, 193, 0.8);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   1. SOBRE CON SELLO DE LACRE Y PERGAMINO
+   ========================================== */
+.envelope-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1100px;
+  margin: 18px 0 4px;
+  padding-top: 0;
+  transition: padding-top 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-stage.is-open {
+  padding-top: 98px;
+}
+
+.envelope {
+  position: relative;
+  width: min(100%, 340px);
+  height: 215px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.35s ease;
+}
+
+.envelope:hover:not(.is-open) {
+  transform: translateY(-4px);
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #dec99a, #c7ad75);
+  border: 1px solid #a88a4f;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48), 0 0 24px rgba(212, 175, 55, 0.15);
+}
+
+.envelope-letter-peek {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 16px;
+  height: 140px;
+  background: linear-gradient(180deg, #faf0d4, #eddcb0);
+  border: 1px solid rgba(138, 102, 47, 0.35);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 18px;
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.5rem;
+  color: var(--ink-soft);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.envelope.is-open .envelope-letter-peek {
+  transform: translateY(-34px);
+}
+
+.envelope-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background:
+    linear-gradient(155deg, transparent 49%, rgba(145, 114, 62, 0.28) 50%, transparent 51%),
+    linear-gradient(205deg, transparent 49%, rgba(145, 114, 62, 0.28) 50%, transparent 51%),
+    linear-gradient(180deg, #ead9ad 0%, #dfc896 100%);
+  border: 1px solid #b5975b;
+  clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.envelope-postmark {
+  position: absolute;
+  right: 11px;
+  bottom: 12px;
+  border: 1px dashed rgba(92, 67, 40, 0.5);
+  padding: 3px 6px;
+  border-radius: 6px;
+  text-align: center;
+  color: rgba(74, 48, 22, 0.72);
+  transform: rotate(-4deg);
+}
+
+.envelope-postmark span {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.envelope-postmark small {
+  font-size: 0.56rem;
+}
+
+.envelope-address {
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.32;
+  max-width: 54%;
+}
+
+.envelope-address strong {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 118px;
+  background: linear-gradient(180deg, #f1e2ba 0%, #d9c088 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 4;
+  filter: drop-shadow(0 4px 6px rgba(43, 29, 14, 0.25));
+}
+
+.envelope.is-open .envelope-flap {
+  transform: rotateX(175deg);
+  z-index: 1;
+}
+
+/* Sello de lacre */
+.wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 104px;
+  transform: translate(-50%, -50%);
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  z-index: 6;
+  background: radial-gradient(circle at 32% 30%, #d43f48 0%, var(--crimson-bright) 34%, var(--crimson) 72%, var(--crimson-dark) 100%);
+  box-shadow:
+    0 6px 16px rgba(40, 6, 9, 0.65),
+    inset 0 2px 5px rgba(255, 196, 196, 0.35),
+    inset 0 -4px 8px rgba(60, 6, 10, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f6d38b;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  animation: sealPulse 2.4s ease-in-out infinite;
+}
+
+.wax-seal__inner {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 211, 139, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.wax-seal:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.envelope.is-open .wax-seal {
+  animation: none;
+  transform: translate(-50%, -85%) scale(0.55) rotate(-18deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes sealPulse {
+  0%, 100% {
+    box-shadow:
+      0 6px 16px rgba(40, 6, 9, 0.65),
+      0 0 0 0 rgba(212, 175, 55, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 6px 18px rgba(40, 6, 9, 0.65),
+      0 0 0 10px rgba(212, 175, 55, 0);
+  }
+}
+
+.envelope-hint {
+  margin-top: 14px;
+  font-size: 0.94rem;
+  color: var(--gold-light);
+  font-style: italic;
+  transition: opacity 0.35s ease;
+}
+
+/* Pergamino desplegado + Revelado lento de tinta mágica */
+.parchment-wrap {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-10px) scale(0.98);
+  transition: max-height 0.95s ease, opacity 0.65s ease, transform 0.65s ease, margin-top 0.5s ease;
+}
+
+.parchment-wrap.is-visible {
+  max-height: 2600px;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  margin-top: 22px;
+}
+
+.parchment {
+  position: relative;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 250, 232, 0.6), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(188, 152, 92, 0.3), transparent 50%),
+    linear-gradient(180deg, #f7ecd0 0%, var(--parchment) 55%, #ebd9ae 100%);
+  color: var(--ink);
+  padding: 30px 24px 26px;
+  border-radius: 10px;
+  text-align: left;
+  line-height: 1.72;
+  font-size: 1.12rem;
+  border: 1px solid var(--parchment-edge);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.45),
+    inset 0 0 38px rgba(151, 114, 57, 0.32);
+}
+
+.parchment-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(139, 98, 41, 0.5);
+  border-style: solid;
+}
+
+.parchment-corner--tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+.parchment-corner--tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+.parchment-corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+.parchment-corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+.parchment-date {
+  font-family: 'Cinzel', serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: right;
+  margin-bottom: 14px;
+}
+
+.parchment-greeting {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2rem;
+  font-weight: 400;
+  color: #5b1b1d;
+  margin-bottom: 10px;
+}
+
+.parchment-body p {
+  margin-bottom: 14px;
+  text-indent: 14px;
+}
+
+.parchment-body p:last-child {
+  margin-bottom: 0;
+}
+
+.parchment-footer {
+  margin-top: 22px;
+  text-align: right;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(139, 98, 41, 0.32);
+  transition: opacity 0.6s ease;
+}
+
+.parchment-footer.is-pending {
+  opacity: 0;
+}
+
+.parchment-closing {
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.parchment-signature {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2.1rem;
+  color: #5b1b1d;
+  line-height: 1.15;
+}
+
+/* Caracteres que se revelan lentamente como tinta encantada */
+.ink-char {
+  opacity: 0;
+  filter: blur(1.4px);
+  color: #9f6f1f;
+  text-shadow: 0 0 8px rgba(212, 175, 55, 0.55);
+  transition: opacity 0.45s ease, filter 0.45s ease, color 0.7s ease, text-shadow 0.7s ease;
+}
+
+.ink-char.is-inked {
+  opacity: 1;
+  filter: blur(0);
+  color: inherit;
+  text-shadow: none;
+}
+
+.parchment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* ==========================================
+   2. ÁLBUM INTERACTIVO CUADERNO DE RECORTES (EL PENSADERO)
+   Altura fija responsiva para ver todo el álbum + botones al 100% sin scroll.
+   ========================================== */
+.section-card--album {
+  padding: 20px 14px 18px;
+}
+
+.section-card--album .section-header {
+  margin-bottom: 14px;
+}
+
+.scrapbook {
+  width: 100%;
+  user-select: none;
+}
+
+.scrapbook-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  height: var(--album-pc-height);
+  background: linear-gradient(135deg, #271a38 0%, #150e23 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.65);
+  border-radius: 14px;
+  padding: 8px 8px 8px 0;
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.55),
+    inset 0 0 22px rgba(212, 175, 55, 0.08);
+  touch-action: pan-y;
+}
+
+/* Espiral metálica dorada lateral */
+.scrapbook-spiral {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 14px 0;
+  position: relative;
+  z-index: 6;
+}
+
+.scrapbook-spiral span {
+  position: relative;
+  width: 22px;
+  height: 9px;
+  border-radius: 999px;
+  border: 2px solid #d4af37;
+  border-right-color: #f6e27a;
+  background: linear-gradient(180deg, rgba(246, 226, 122, 0.25), rgba(40, 26, 14, 0.72));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+  transform: translateX(4px) rotate(-8deg);
+}
+
+.scrapbook-spiral span::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22160f;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+/* Escenario 3D para animación realista de pasar hojas */
+.scrapbook-stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  perspective: 1500px;
+  transform-style: preserve-3d;
+}
+
+/* Hoja de pergamino envejecido (altura exacta 100% en todas las páginas) */
+.scrapbook-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(255, 250, 232, 0.68), transparent 44%),
+    radial-gradient(circle at 86% 88%, rgba(169, 130, 68, 0.34), transparent 50%),
+    linear-gradient(180deg, #f3e4bc 0%, #ead5a2 52%, #dfc58a 100%);
+  color: var(--ink);
+  border: 1px solid #b69454;
+  border-radius: 8px;
+  padding: 10px 10px 10px 14px;
+  box-shadow:
+    inset 14px 0 22px rgba(72, 46, 18, 0.24),
+    inset 0 0 28px rgba(138, 98, 42, 0.22);
+  text-align: left;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* Sombra móvil realista de pliegue durante el paso de hoja */
+.scrapbook-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(16, 8, 4, 0.48) 0%, rgba(16, 8, 4, 0.14) 36%, transparent 72%);
+  z-index: 15;
+}
+
+/* Pasar hacia adelante: hoja anterior se voltea hacia la izquierda sobre la nueva */
+.scrapbook-sheet.is-flip-out-next {
+  z-index: 4;
+  animation: flipOutNext 0.62s cubic-bezier(0.42, 0, 0.2, 1) forwards;
+}
+
+.scrapbook-sheet.is-flip-out-next::after {
+  animation: flipShadowOut 0.62s ease forwards;
+}
+
+.scrapbook-sheet.is-under-next {
+  z-index: 2;
+  animation: revealUnderPage 0.62s ease forwards;
+}
+
+/* Pasar hacia atrás: hoja anterior regresa girando desde el lomo izquierdo */
+.scrapbook-sheet.is-flip-in-prev {
+  z-index: 4;
+  animation: flipInPrev 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.scrapbook-sheet.is-flip-in-prev::after {
+  animation: flipShadowIn 0.62s ease forwards;
+}
+
+.scrapbook-sheet.is-under-prev {
+  z-index: 2;
+}
+
+@keyframes flipOutNext {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+  72% {
+    transform: rotateY(-88deg);
+    opacity: 0.92;
+    box-shadow: 18px 0 30px rgba(0, 0, 0, 0.55);
+  }
+  100% {
+    transform: rotateY(-108deg);
+    opacity: 0;
+  }
+}
+
+@keyframes flipInPrev {
+  0% {
+    transform: rotateY(-105deg);
+    opacity: 0.25;
+    box-shadow: 18px 0 30px rgba(0, 0, 0, 0.55);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+    box-shadow: inset 14px 0 22px rgba(72, 46, 18, 0.24);
+  }
+}
+
+@keyframes revealUnderPage {
+  0% {
+    filter: brightness(0.76);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+@keyframes flipShadowOut {
+  0% { opacity: 0; }
+  65% { opacity: 0.85; }
+  100% { opacity: 1; }
+}
+
+@keyframes flipShadowIn {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* ==========================================
+   PORTADA ESTILO CUERO COSIDO + ESCUDO HOGWARTS
+   ========================================== */
+.scrapbook-sheet--cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 18px 22px;
+  text-align: center;
+  cursor: pointer;
+  color: #f4e2b8;
+  border: 1.5px solid #3c1c10;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 224, 185, 0.025) 0px,
+      rgba(255, 224, 185, 0.025) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(15, 5, 2, 0.06) 0px,
+      rgba(15, 5, 2, 0.06) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    radial-gradient(circle at 42% 38%, #7b422a 0%, #5b2c1a 52%, #3a190e 100%);
+  box-shadow:
+    inset 18px 0 26px rgba(18, 6, 2, 0.65),
+    inset -10px 0 20px rgba(18, 6, 2, 0.45),
+    inset 0 0 42px rgba(24, 8, 3, 0.55);
+}
+
+/* Costura perimetral crema de cuero artesanal */
+.cover-stitching {
+  position: absolute;
+  inset: 9px 10px 9px 12px;
+  border: 1.5px dashed rgba(246, 234, 206, 0.58);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Esquineros metálicos dorados (arriba derecha y abajo derecha) */
+.cover-corner {
+  position: absolute;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, #f3dc84 0%, #b5872a 55%, #6d4d11 100%);
+  box-shadow: inset 0 0 4px rgba(255, 248, 210, 0.6), 0 2px 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cover-corner--tr {
+  top: 0;
+  border-top-right-radius: 7px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 72% 100%, 72% 28%, 0 28%);
+}
+
+.cover-corner--br {
+  bottom: 0;
+  border-bottom-right-radius: 7px;
+  clip-path: polygon(72% 0, 100% 0, 100% 100%, 0 100%, 0 72%, 72% 72%);
+}
+
+/* Tachuelas doradas tipo pirámide en el cuero */
+.cover-stud {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, #fae69a 0%, #c69630 50%, #63430e 100%);
+  border: 1px solid #3c2708;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cover-stud--1 { top: 15px; left: 16%; }
+.cover-stud--2 { top: 15px; left: 76%; }
+.cover-stud--3 { top: 36%; left: 18px; }
+.cover-stud--4 { top: 64%; left: 18px; }
+.cover-stud--5 { bottom: 15px; left: 16%; }
+.cover-stud--6 { bottom: 15px; left: 76%; }
+
+/* Dos broches de cuero cosido en el borde derecho */
+.cover-clasp {
+  position: absolute;
+  right: -1px;
+  width: 44px;
+  height: 26px;
+  background: linear-gradient(180deg, #743d26, #4b2314);
+  border: 1px solid #2b1108;
+  border-right: none;
+  border-radius: 14px 0 0 14px;
+  box-shadow: -3px 3px 8px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cover-clasp::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0 3px 3px;
+  border: 1px dashed rgba(246, 234, 206, 0.55);
+  border-right: none;
+  border-radius: 11px 0 0 11px;
+}
+
+.cover-clasp::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5e299, #a47b27 65%, #553b0e 100%);
+  border: 1px solid #2e1d06;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.cover-clasp--top { top: 24%; }
+.cover-clasp--bottom { bottom: 22%; }
+
+.cover-header {
+  position: relative;
+  z-index: 2;
+  padding-top: 18px;
+}
+
+.cover-kicker {
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(244, 218, 152, 0.78);
+  text-shadow: 0 1px 2px rgba(20, 7, 3, 0.85);
+}
+
+.cover-title {
+  margin-top: 4px;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.2rem, 4.2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f0d080;
+  text-shadow:
+    0 2px 3px rgba(18, 6, 2, 0.9),
+    0 -1px 0 rgba(255, 236, 175, 0.28);
+}
+
+/* Escudo de la escuela mágica grabado/montado en el cuero */
+.cover-crest-frame {
+  position: relative;
+  z-index: 2;
+  width: min(74%, 255px);
+  aspect-ratio: 1 / 1.04;
+  border-radius: 16px;
+  padding: 6px;
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.55), rgba(56, 25, 13, 0.9), rgba(212, 175, 55, 0.45));
+  box-shadow:
+    0 12px 26px rgba(15, 5, 2, 0.68),
+    inset 0 0 14px rgba(20, 7, 2, 0.85);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-crest-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 11px;
+  display: block;
+  filter: sepia(0.28) contrast(1.06) brightness(0.94);
+  box-shadow: inset 0 0 18px rgba(32, 12, 5, 0.6);
+}
+
+.cover-footer {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 14px;
+}
+
+.cover-subtitle {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.35rem, 4.5vw, 1.7rem);
+  color: #f4dfab;
+  text-shadow: 0 2px 4px rgba(18, 6, 2, 0.85);
+  line-height: 1.1;
+}
+
+.cover-hint {
+  margin-top: 4px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(246, 226, 152, 0.72);
+}
+
+/* ==========================================
+   ENCABEZADO Y COLLAGES PROPORCIONALES (HOJAS I-IV)
+   ========================================== */
+.sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgba(105, 70, 28, 0.35);
+  min-height: 0;
+}
+
+.sheet-title {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.25rem, 4.2vw, 1.55rem);
+  font-weight: 400;
+  color: #5b1b1d;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheet-num {
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7b5322;
+  white-space: nowrap;
+}
+
+/* Contenedor principal de cada collage (encaja 100% dentro de la altura fija) */
+.collage-grid {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+/* Hojas I y III: arriba video + columna de 2 fotos; abajo tira de película de 3 fotos */
+.collage-grid--video {
+  grid-template-rows: minmax(0, 1.58fr) minmax(0, 0.92fr);
+}
+
+/* Hojas II y IV: 2 recortes horizontales anchos + tira de 3 verticales (sin recortar caras) */
+.collage-grid--classic {
+  grid-template-rows: minmax(0, 1.06fr) minmax(0, 1.0fr) minmax(0, 1.08fr);
+}
+
+.collage-grid--classic-alt {
+  grid-template-rows: minmax(0, 1.08fr) minmax(0, 1.12fr) minmax(0, 0.94fr);
+}
+
+.collage-row {
+  display: grid;
+  gap: 8px;
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+.collage-row--feature {
+  grid-template-columns: 1fr 1fr;
+}
+
+.collage-row--top-pair {
+  grid-template-columns: 1.06fr 0.94fr;
+}
+
+.collage-row--trio {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.collage-col {
+  display: grid;
+  grid-template-rows: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 7px;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Contenedor base para cada recorte del álbum */
+.scrap-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.scrap-tilt-l { transform: rotate(-1.6deg); }
+.scrap-tilt-r { transform: rotate(1.6deg); }
+.scrap-tilt-sl { transform: rotate(-0.9deg); }
+.scrap-tilt-sr { transform: rotate(0.9deg); }
+
+/* 1) Retrato mágico en movimiento (Video mudo estilo Harry Potter) */
+.scrap-magic-video {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, #2b1d12, #17101f);
+  padding: 5px;
+  border-radius: 7px;
+  border: 1.8px solid #c99d33;
+  box-shadow:
+    0 8px 16px rgba(32, 18, 8, 0.44),
+    0 0 14px rgba(212, 175, 55, 0.3);
+}
+
+.scrap-magic-video::before {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border: 1px solid rgba(246, 226, 122, 0.45);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.scrap-magic-video video {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  border-radius: 3px;
+  background: #120c1e;
+  pointer-events: none;
+}
+
+.scrap-magic-plaque {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(162, 122, 34, 0.2), rgba(246, 226, 122, 0.25), rgba(162, 122, 34, 0.2));
+  color: #f6e27a;
+  font-family: 'Cinzel', serif;
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* 2) Polaroid con cinta adhesiva o clip de latón */
+.scrap-polaroid {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #fcf6e5 0%, #f1e4c4 100%);
+  padding: 5px 5px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(154, 118, 63, 0.5);
+  box-shadow: 0 5px 12px rgba(42, 26, 10, 0.32);
+}
+
+.scrap-polaroid img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  border-radius: 2px;
+  background: #171226;
+}
+
+.scrap-polaroid__cap {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 2px;
+  font-family: 'Crimson Text', serif;
+  font-style: italic;
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cinta decorativa (washi tape pergamino/dorado) */
+.has-tape::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 40px;
+  height: 11px;
+  background: rgba(212, 175, 55, 0.45);
+  border-left: 1px dashed rgba(120, 86, 30, 0.35);
+  border-right: 1px dashed rgba(120, 86, 30, 0.35);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Clip decorativo de latón */
+.has-clip::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 8px;
+  width: 10px;
+  height: 20px;
+  border: 1.8px solid #b5892a;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(246, 226, 122, 0.6), 0 2px 4px rgba(0, 0, 0, 0.25);
+  transform: rotate(8deg);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* 3) Tira de película 35mm con perforaciones */
+.scrap-filmstrip {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #17121e;
+  border: 1.5px solid #6b5222;
+  border-radius: 6px;
+  padding: 13px 6px;
+  box-shadow: 0 6px 14px rgba(24, 14, 6, 0.42);
+}
+
+.scrap-filmstrip::before,
+.scrap-filmstrip::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(244, 232, 193, 0.72) 0px,
+    rgba(244, 232, 193, 0.72) 7px,
+    transparent 7px,
+    transparent 14px
+  );
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.scrap-filmstrip::before { top: 4px; }
+.scrap-filmstrip::after { bottom: 4px; }
+
+.filmstrip-frames {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.filmstrip-frame {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  border-radius: 3px;
+  overflow: hidden;
+  padding: 0;
+  background: #0e0a16;
+}
+
+.filmstrip-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+/* 4) Marco de cámara antigua / visor */
+.scrap-camera {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, #251c30, #140f1d);
+  border: 1.5px solid #b58d2e;
+  border-radius: 8px;
+  padding: 6px 6px 7px;
+  box-shadow: 0 6px 14px rgba(26, 15, 8, 0.42);
+}
+
+.scrap-camera__bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: #f6e27a;
+  font-family: 'Cinzel', serif;
+  font-size: 0.48rem;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+
+.scrap-camera__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d4af37;
+  box-shadow: 0 0 5px rgba(246, 226, 122, 0.75);
+}
+
+.scrap-camera__view {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(246, 226, 122, 0.35);
+}
+
+.scrap-camera__view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+/* 5) Marco tipo TV retro / pantalla del Pensadero */
+.scrap-tv {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  background: linear-gradient(150deg, #3a261a, #21140f);
+  border: 1.8px solid #b88e2f;
+  border-radius: 11px;
+  padding: 7px;
+  box-shadow: 0 7px 16px rgba(26, 14, 6, 0.45);
+  display: grid;
+  grid-template-columns: 1fr 16px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.scrap-tv__screen {
+  min-height: 0;
+  height: 100%;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid #120c18;
+  box-shadow: inset 0 0 10px rgba(212, 175, 55, 0.22);
+}
+
+.scrap-tv__screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.scrap-tv__dials {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.scrap-tv__dials span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f6e27a, #8d6516);
+  border: 1px solid #3c2708;
+}
+
+/* 6) Marco con esquinas doradas de álbum antiguo */
+.scrap-gold-corners {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  background: #1a1228;
+  padding: 5px;
+  border-radius: 5px;
+  border: 1px solid #b58d2e;
+  box-shadow: 0 6px 14px rgba(32, 18, 8, 0.38);
+}
+
+.scrap-gold-corners::before,
+.scrap-gold-corners::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background: linear-gradient(135deg, var(--gold-light), #99711a);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.scrap-gold-corners::before {
+  top: 3px;
+  left: 3px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.scrap-gold-corners::after {
+  bottom: 3px;
+  right: 3px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.scrap-gold-corners img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  border-radius: 3px;
+}
+
+/* Nota corta de 1 línea pegada en la hoja */
+.scrap-note {
+  position: relative;
+  background: linear-gradient(180deg, #fff8e2, #f2e1b4);
+  border: 1px dashed rgba(139, 98, 41, 0.55);
+  border-radius: 5px;
+  padding: 4px 8px;
+  color: #4a3118;
+  font-style: italic;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 3px 8px rgba(48, 28, 10, 0.14);
+}
+
+/* Controles de paginación del cuaderno (solo Anterior y Siguiente) */
+.scrapbook-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.scrapbook-nav-btn {
+  padding: 7px 16px;
+  font-size: 0.78rem;
+}
+
+.scrapbook-page-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(246, 226, 122, 0.72);
+}
+
+.memory-date {
+  display: inline-block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+/* ==========================================
+   3. CROMO PENTAGONAL DE RANA DE CHOCOLATE (FLOTANTE + PARALAJE + RASCABLE + GIRO 3D)
+   ========================================== */
+.section-card--frog {
+  overflow: visible;
+}
+
+.frog-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0 12px;
+  perspective: 1300px;
+}
+
+/* Levitación continua para que parezca suspendido en el aire */
+.frog-float-wrap {
+  width: min(100%, 352px);
+  animation: frogLevitate 4.4s ease-in-out infinite;
+  filter: drop-shadow(0 22px 26px rgba(4, 3, 12, 0.72)) drop-shadow(0 0 20px rgba(212, 175, 55, 0.22));
+  will-change: transform;
+}
+
+@keyframes frogLevitate {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Capa de inclinación 3D por giroscopio (móvil) o puntero (PC) */
+.frog-tilt-layer {
+  width: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.14s ease-out;
+  will-change: transform;
+}
+
+.frog-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360 / 390;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  --mx: 50%;
+  --my: 50%;
+  --px: 0px;
+  --py: 0px;
+}
+
+/* Mientras sigue cubierto para rasgar, bloquea scroll accidental sobre el cromo */
+.frog-card.is-covered {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.frog-card__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.frog-card.is-flipped .frog-card__inner {
+  transform: rotateY(180deg);
+}
+
+/* Forma pentagonal icónica de cromo de Rana de Chocolate */
+.frog-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0%, 100% 36%, 82% 100%, 18% 100%, 0% 36%);
+  -webkit-clip-path: polygon(50% 0%, 100% 36%, 82% 100%, 18% 100%, 0% 36%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  background: #142254;
+}
+
+.frog-face--back {
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Fondo azul real con ligero desplazamiento de paralaje */
+.frog-bg-layer {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  transform: translate3d(calc(var(--px) * -0.7), calc(var(--py) * -0.7), 0);
+  transition: transform 0.16s ease-out;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.frog-bg-svg,
+.frog-ornate-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.frog-ornate-svg {
+  z-index: 4;
+}
+
+/* Ventana recortada con precisión dentro del arco gótico dorado */
+.frog-arch-window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  overflow: hidden;
+  background: #0d1326;
+  clip-path: polygon(
+    27.5% 88.7%,
+    27.5% 39.5%,
+    28.6% 35.4%,
+    30.8% 32.3%,
+    34.2% 30.0%,
+    38.1% 27.7%,
+    42.5% 24.6%,
+    46.4% 20.8%,
+    50.0% 16.9%,
+    53.6% 20.8%,
+    57.5% 24.6%,
+    61.9% 27.7%,
+    65.8% 30.0%,
+    69.2% 32.3%,
+    71.4% 35.4%,
+    72.5% 39.5%,
+    72.5% 88.7%
+  );
+  -webkit-clip-path: polygon(
+    27.5% 88.7%,
+    27.5% 39.5%,
+    28.6% 35.4%,
+    30.8% 32.3%,
+    34.2% 30.0%,
+    38.1% 27.7%,
+    42.5% 24.6%,
+    46.4% 20.8%,
+    50.0% 16.9%,
+    53.6% 20.8%,
+    57.5% 24.6%,
+    61.9% 27.7%,
+    65.8% 30.0%,
+    69.2% 32.3%,
+    71.4% 35.4%,
+    72.5% 39.5%,
+    72.5% 88.7%
+  );
+}
+
+/* Capa interna de foto con paralaje real detrás del ventanal fijo */
+.frog-photo-parallax {
+  position: absolute;
+  left: 25.5%;
+  right: 25.5%;
+  top: 15.5%;
+  bottom: 9.5%;
+  transform: translate3d(calc(var(--px) * 0.45), calc(var(--py) * 0.45), 0) scale(1.06);
+  transition: transform 0.16s ease-out;
+}
+
+.frog-photo-parallax img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  display: block;
+}
+
+#frog-photo {
+  filter: contrast(1.05) saturate(1.06) brightness(1.02);
+}
+
+/* Viñeta suave en las orillas del ventanal + ligero reflejo dorado */
+.frog-photo-vignette {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  top: 16%;
+  bottom: 10%;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse 62% 64% at 50% 56%,
+    transparent 46%,
+    rgba(8, 10, 26, 0.42) 78%,
+    rgba(5, 7, 20, 0.8) 100%
+  );
+  box-shadow: inset 0 0 14px rgba(212, 175, 55, 0.22);
+}
+
+/* Sello pequeño translúcido ("ARCHIVO"), se atenúa al interactuar */
+.frog-stamp {
+  position: absolute;
+  right: 29%;
+  bottom: 13.5%;
+  z-index: 3;
+  padding: 2px 6px;
+  border: 1.3px solid rgba(246, 226, 122, 0.65);
+  border-radius: 4px;
+  background: rgba(12, 18, 44, 0.5);
+  color: rgba(246, 226, 122, 0.85);
+  font-family: 'Cinzel', serif;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-9deg);
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.frog-card:hover .frog-stamp,
+.frog-card:active .frog-stamp,
+.frog-card.is-flipped .frog-stamp {
+  opacity: 0.18;
+  transform: rotate(-9deg) scale(0.94);
+}
+
+/* Brillo metálico/holográfico dinámico */
+.frog-holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.18;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 245, 190, 0.38), transparent 48%),
+    linear-gradient(
+      125deg,
+      transparent 18%,
+      rgba(246, 226, 122, 0.22) 38%,
+      rgba(154, 210, 255, 0.18) 50%,
+      rgba(246, 226, 122, 0.22) 62%,
+      transparent 82%
+    );
+  transition: opacity 0.35s ease;
+}
+
+.frog-card:hover .frog-holo,
+.frog-card:active .frog-holo {
+  opacity: 0.52;
+}
+
+/* Capa rascable dorada (canvas exactamente dentro del pentágono) */
+.frog-scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  transition: opacity 0.7s ease;
+}
+
+.frog-scratch-canvas.is-revealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Reverso pentagonal ajustado exactamente al interior del pentágono */
+.frog-back-content {
+  position: relative;
+  z-index: 6;
+  width: 72%;
+  padding: 20% 4% 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.frog-back-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.frog-back-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 226, 122, 0.65);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--gold-light);
+  font-size: 0.85rem;
+}
+
+.frog-back-title {
+  font-size: clamp(0.84rem, 3.2vw, 1.02rem);
+  color: var(--gold-light);
+  letter-spacing: 0.08em;
+}
+
+.frog-specs {
+  width: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.frog-spec-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(9, 15, 38, 0.58);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+}
+
+.frog-spec-row dt {
+  font-family: 'Cinzel', serif;
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(246, 226, 122, 0.78);
+}
+
+.frog-spec-row dd {
+  font-size: clamp(0.76rem, 2.7vw, 0.86rem);
+  color: var(--parchment);
+  line-height: 1.22;
+}
+
+.frog-quote {
+  width: 80%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px dashed rgba(246, 226, 122, 0.55);
+  background: linear-gradient(180deg, rgba(244, 232, 193, 0.12), rgba(212, 175, 55, 0.05));
+  color: var(--gold-light);
+  font-style: italic;
+  font-size: clamp(0.73rem, 2.5vw, 0.84rem);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Sombra elíptica flotante en el suelo bajo el pentágono */
+.frog-ground-shadow {
+  width: 58%;
+  max-width: 210px;
+  height: 18px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(4, 3, 12, 0.72) 0%, rgba(212, 175, 55, 0.14) 48%, transparent 74%);
+  animation: frogShadowBreath 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes frogShadowBreath {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(0.84);
+    opacity: 0.48;
+  }
+}
+
+/* Footer y botón clicable "Travesura realizada ✨" */
+.magic-footer {
+  text-align: center;
+  padding: 6px 12px 16px;
+}
+
+.mischief-managed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 999px;
+  padding: 8px 26px 6px;
+  font-family: 'Great Vibes', cursive;
+  font-size: 2.05rem;
+  color: var(--gold-light);
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.16);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, background 0.24s ease, border-color 0.24s ease;
+}
+
+.mischief-managed-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: rgba(212, 175, 55, 0.18);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 26px rgba(246, 226, 122, 0.35);
+}
+
+.mischief-managed-btn:active {
+  transform: scale(0.97);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(22, 16, 36, 0.96);
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.84rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 80;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  text-align: center;
+  max-width: calc(100% - 32px);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===========================
+   RESPONSIVE (MÓVIL PEQUEÑO)
+   =========================== */
+@media (max-width: 480px) {
+  :root {
+    --turntable-offset: 10px;
+    --turntable-size: 58px;
+  }
+
+  .mini-turntable {
+    border-radius: 14px;
+  }
+
+  .mini-platter {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mini-tonearm {
+    top: 4px;
+    right: 2px;
+    transform-origin: 14px 6px;
+  }
+
+  .page-wrap {
+    padding: 76px 14px 44px;
+  }
+
+  body.is-countdown .page-wrap {
+    padding-top: 80px;
+    padding-bottom: 220px;
+  }
+
+  .card {
+    padding: 24px 16px;
+  }
+
+  .parchment {
+    padding: 18px 15px 16px;
+    font-size: 0.94rem;
+    line-height: 1.46;
+  }
+
+  .parchment-greeting {
+    font-size: 1.65rem;
+    margin-bottom: 6px;
+  }
+
+  .parchment-body p {
+    margin-bottom: 9px;
+    text-indent: 10px;
+  }
+
+  .parchment-footer {
+    margin-top: 12px;
+    padding-top: 8px;
+  }
+
+  .parchment-closing {
+    font-size: 0.9rem;
+  }
+
+  .parchment-signature {
+    font-size: 1.75rem;
+  }
+
+  .section-card--album {
+    width: 100%;
+    padding: 18px 8px 16px;
+  }
+
+  .scrapbook-book {
+    grid-template-columns: 18px 1fr;
+    height: var(--album-mobile-height);
+    padding: 6px 6px 6px 0;
+  }
+
+  .scrapbook-spiral span {
+    width: 17px;
+    height: 7.5px;
+  }
+
+  .scrapbook-sheet {
+    padding: 8px 7px 8px 11px;
+    gap: 6px;
+  }
+
+  .scrapbook-sheet--cover {
+    padding: 16px 18px 14px 16px;
+  }
+
+  .cover-clasp {
+    width: 36px;
+    height: 22px;
+  }
+
+  .cover-clasp::after {
+    width: 11px;
+    height: 11px;
+  }
+
+  .collage-grid,
+  .collage-row {
+    gap: 6px;
+  }
+
+  .collage-col {
+    gap: 6px;
+  }
+
+  .scrap-polaroid {
+    padding: 4px 4px 16px;
+  }
+
+  .scrap-polaroid__cap {
+    font-size: 0.62rem;
+  }
+
+  .scrap-note {
+    font-size: 0.72rem;
+    padding: 4px 6px;
+  }
+
+  .scrapbook-nav-btn {
+    padding: 7px 12px;
+    font-size: 0.74rem;
+  }
+
+  .frog-float-wrap {
+    width: min(100%, 312px);
+  }
+
+  .frog-back-content {
+    width: 75%;
+    padding: 20% 3% 7%;
+    gap: 6px;
+  }
+
+  .frog-spec-row {
+    padding: 4px 7px;
+  }
+
+  .frog-quote {
+    padding: 6px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
