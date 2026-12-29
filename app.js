@@ -1,6 +1,6 @@
 /* ==========================================================================
    CONFIGURACIÓN PERSONALIZABLE
-   Edita aquí tu clave, audios, carta, fotos de recuerdos y los 3 vales.
+   Edita aquí tu clave, fecha objetivo, audios, carta, álbum y cromo mágico.
    ========================================================================== */
 const SECRET_PIN = "0911"; // <-- Clave secreta de 4 dígitos
 
@@ -11,7 +11,8 @@ const CONFIG = {
   audio: {
     countdownSrc: "./archivos/pista%201.mp3",
     contentSrc: "./archivos/pista%202.mp3",
-    volume: 0.85,
+    countdownVolume: 0.85,
+    contentVolume: 0.425, // Mitad del volumen de la primera pista
     crossfadeMs: 2600,
   },
   envelope: {
@@ -21,9 +22,9 @@ const CONFIG = {
   letter: {
     greeting: "Hola querida",
     paragraphs: [
-      "Quisiera poder estar ahora llenándote de besos hasta morirme; es, sinceramente, lo que más deseo en este instante mientras lees esto. A falta de ese privilegio, me decidí escribirte aunque mi cabeza funcione bastante mal cuando pienso en ti (se atonta un poco).",
-      "Queria decirte cuánto me encantas, me gustas, me fascinas, me enamoras y lo chula que estás, y lo mucho que disfruto compartir contigo aun estando lejos. Que me resulta curioso —y a veces confuso— que, pese a rara vez extrañar a alguien, contigo sucede tantas veces; y al mismo tiempo, por confuso que sea parezca muchas veces pareces estar más cerca que quienes sí están físicamente. El caso es que no podría estar más agradecido de que me permitas compartir contigo el tiempo y hasta soñar contigo a veces (no preguntes qué cosas).",
-      "También queria contarte que aunque hice incluso la comunión y confirmación (válida aunque fue corta, ¿ok?), nunca he sido muy creyente, eso ya lo sabes, y pues rara vez habré agradecido de verdad algo a Dios; pero he de admitir que no pude evitar hacerlo después de nuestra primera cita. Fue recordando eso, me acordé de una de tus preguntitas... que me faltó responder la otra vez, diría que si alguna vez tuviera que defenderme de un dementor, el recuerdo que sería el de ambos en el elevador, muy cerca el uno del otro, no solo por la atracción de dicho momento si no por qué realmente me hizo feliz poder estar al fin ahí contigo.",
+      "Quisiera poder estar ahora llenándote de besos hasta morirme; es, sinceramente, lo que más deseo en este instante mientras lees esto. A falta de ese privilegio, decidí escribirte un poco aunque mi cabeza funcione bastante mal cuando pienso en ti (se atonta un poco).",
+      "Queria decirte cuánto me encantas, me gustas, me fascinas, me enamoras y lo chula que estás, y lo mucho que disfruto compartir contigo aun estando lejos. Me resulta curioso —y a veces confuso— que, pese a rara vez extrañar a alguien, contigo sucede tantas veces; y al mismo tiempo, por confuso que sea, muchas veces pareces estar más cerca que quienes sí están físicamente. El caso es que no podría estar más agradecido de que me permitas compartir contigo el tiempo y hasta soñar contigo a veces (no preguntes qué cosas).",
+      "También queria contarte que pese hacer la comunión y confirmación (válida aunque fue corta, ¿ok?), nunca he sido tan creyente, eso ya lo sabes, y pues rara vez habré agradecido de verdad algo a Dios; pero he de admitir que no pude evitar hacerlo después de nuestra primera cita. Recordando eso, me acordé de una de tus preguntitas... que me faltó responder la otra vez, y diría que si alguna vez tuviera que defenderme de un dementor, pondria en mi cabeza el momento de ambos en aquel elevador, muy cerca el uno del otro, no solo por la atracción de dicho momento si no por qué realmente me hizo feliz poder estar al fin compartiendo contigo.",
     ],
     closing: "Te quiero, amo y adoro, con cariño,",
     signature: "Alfonzo ✨",
@@ -34,10 +35,6 @@ const CONFIG = {
     title: "HOGWARTS",
     subtitle: "✦ El Pensadero ✦",
     hint: "DESLIZA LA PAGINA",
-  },
-  albumVideos: {
-    magic1: "./archivos/album/video_2026-12-28_16-34-55.mp4",
-    magic2: "./archivos/album/video_2026-12-28_16-35-24.mp4",
   },
   albumPages: [
     {
@@ -121,7 +118,6 @@ let countdownInterval = null;
 let midnightReached = false;
 let isTransitioningToPin = false;
 let isMapAnimating = false;
-let toastTimer = null;
 let introCompleted = false;
 let initialViewMode = "countdown"; // "countdown" | "ready" | "pin" | "oath" | "content"
 
@@ -272,8 +268,8 @@ const AudioManager = (() => {
       isPlaying = true;
       const from1 = getTrackLevel(1);
       const from2 = getTrackLevel(2);
-      const to1 = activeNum === 1 ? CONFIG.audio.volume : 0;
-      const to2 = activeNum === 2 ? CONFIG.audio.volume : 0;
+      const to1 = activeNum === 1 ? CONFIG.audio.countdownVolume : 0;
+      const to2 = activeNum === 2 ? CONFIG.audio.contentVolume : 0;
       animateLevels(from1, to1, from2, to2, fadeInMs);
       updateTurntableUI();
       return true;
@@ -353,7 +349,7 @@ const AudioManager = (() => {
 
       cancelFade();
       const t0 = performance.now();
-      const targetVol = CONFIG.audio.volume;
+      const targetVol = CONFIG.audio.contentVolume;
 
       function step(now) {
         const t = Math.min(1, (now - t0) / duration);
@@ -844,17 +840,6 @@ function ensureScrapbookVideosPlaying() {
 }
 
 function initMemoryGallery() {
-  CONFIG.albumPages.forEach((page) => {
-    if (!page.items || !page.items.length) return;
-    page.items.forEach((item) => {
-      if (item.type === "video" && page.layout === "spread-1" && CONFIG.albumVideos && CONFIG.albumVideos.magic1) {
-        item.src = CONFIG.albumVideos.magic1;
-      } else if (item.type === "video" && page.layout === "spread-3" && CONFIG.albumVideos && CONFIG.albumVideos.magic2) {
-        item.src = CONFIG.albumVideos.magic2;
-      }
-    });
-  });
-
   const prevBtn = document.getElementById("btn-album-prev");
   const nextBtn = document.getElementById("btn-album-next");
   const scrapbookEl = document.getElementById("scrapbook");
@@ -947,12 +932,11 @@ function buildTvMarkup(item, tiltClass = "") {
 }
 
 function buildPolaroidMarkup(item, opts = {}) {
-  const landCls = opts.landscape ? "scrap-polaroid--land" : "";
   const decoCls = opts.clip ? "has-clip" : opts.tape ? "has-tape" : "";
   const tiltCls = opts.tilt || "";
   return `
     <div class="scrap-item ${tiltCls}">
-      <div class="scrap-polaroid ${landCls} ${decoCls}">
+      <div class="scrap-polaroid ${decoCls}">
         <img src="${item.src}" alt="Recuerdo del álbum" loading="lazy" />
       </div>
     </div>
@@ -960,11 +944,10 @@ function buildPolaroidMarkup(item, opts = {}) {
 }
 
 function buildGoldCornersMarkup(item, opts = {}) {
-  const landCls = opts.landscape ? "scrap-gold-corners--land" : "";
   const tiltCls = opts.tilt || "";
   return `
     <div class="scrap-item ${tiltCls}">
-      <div class="scrap-gold-corners ${landCls}">
+      <div class="scrap-gold-corners">
         <img src="${item.src}" alt="Recuerdo del álbum" loading="lazy" />
       </div>
     </div>
@@ -1546,19 +1529,6 @@ function initFrogCard() {
 }
 
 /* ==========================================================================
-   TOAST
-   ========================================================================== */
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.classList.add("is-visible");
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("is-visible");
-  }, 3000);
-}
-
-/* ==========================================================================
    7. FONDO MÁGICO DE ESTRELLAS Y CHISPAS DORADAS (CANVAS 1)
    ========================================================================== */
 const burstParticles = [];
@@ -1670,6 +1640,7 @@ const PatronusEngine = (() => {
 
   const wisps = [];
   const ripples = [];
+  const wakes = [];
   const feathers = [];
 
   // Juego breve durante la cuenta regresiva
@@ -1827,6 +1798,18 @@ const PatronusEngine = (() => {
     });
   }
 
+  function spawnWake(x, y, angle) {
+    if (wakes.length > 42) return;
+    wakes.push({
+      x,
+      y,
+      angle,
+      age: 0,
+      duration: rand(0.95, 1.35),
+      scale: W < 480 ? 0.85 : 1.0,
+    });
+  }
+
   function spawnRipple(x, y, scale = 1) {
     ripples.push({
       x,
@@ -1886,6 +1869,7 @@ const PatronusEngine = (() => {
     stateTimer: 11,
     alpha: 0,
     swimPhase: 0,
+    wakeTimer: 0,
     diveX: 0,
     diveY: 0,
     trail: [],
@@ -1896,34 +1880,24 @@ const PatronusEngine = (() => {
       this.angle = rand(-0.5, 0.5);
       this.vx = Math.cos(this.angle) * this.speed;
       this.vy = Math.sin(this.angle) * this.speed;
-      this.facing = this.vx >= 0 ? 1 : -1;
       this.tx = nextPt.x;
       this.ty = nextPt.y;
       this.state = "roaming";
       this.stateTimer = rand(9, 14);
       this.alpha = 0;
-      this.trail = Array.from({ length: 10 }, () => ({ x: this.x, y: this.y }));
+      this.wakeTimer = 0;
+      this.trail = Array.from({ length: 16 }, () => ({ x: this.x, y: this.y }));
     },
 
-    updateTrail() {
+    updateTrail(dt = 0.016, emitWake = false) {
       if (this.trail.length === 0) {
-        this.trail = Array.from({ length: 10 }, () => ({ x: this.x, y: this.y }));
+        this.trail = Array.from({ length: 16 }, () => ({ x: this.x, y: this.y }));
       }
-      if (Math.abs(this.vx) > 6) {
-        this.facing = this.vx >= 0 ? 1 : -1;
-      }
+      this.trail[0].x = this.x;
+      this.trail[0].y = this.y;
+      const segLen = W < 480 ? 4.4 : 5.2;
 
-      const scale = W < 480 ? 0.9 : 1.06;
-      const pitch = clamp(Math.atan2(this.vy, Math.abs(this.vx) + 18), -0.48, 0.48);
-      // Ancla la estela de la cola justo en la cadera trasera de la nutria (sin ondulación de gusano)
-      const rumpOffsetX = -14 * scale * this.facing;
-      const rumpOffsetY = 1.5 * scale;
-      const cosP = Math.cos(pitch * this.facing);
-      const sinP = Math.sin(pitch * this.facing);
-      this.trail[0].x = this.x + rumpOffsetX * cosP - rumpOffsetY * sinP;
-      this.trail[0].y = this.y + rumpOffsetX * sinP + rumpOffsetY * cosP;
-
-      const segLen = 3.8 * scale;
+      // Columna vertebral fluida sin ondulación brusca lateral (solo sigue la curva real del giro)
       for (let i = 1; i < this.trail.length; i++) {
         const prev = this.trail[i - 1];
         const cur = this.trail[i];
@@ -1932,6 +1906,16 @@ const PatronusEngine = (() => {
         const dist = Math.hypot(dx, dy) || 0.001;
         cur.x = prev.x + (dx / dist) * segLen;
         cur.y = prev.y + (dy / dist) * segLen;
+      }
+
+      // Pequeña estela de agua ondulándose a su paso
+      if (emitWake && this.alpha > 0.25) {
+        this.wakeTimer -= dt;
+        if (this.wakeTimer <= 0) {
+          const anchor = this.trail[3] || this;
+          spawnWake(anchor.x, anchor.y, this.angle);
+          this.wakeTimer = rand(0.22, 0.32);
+        }
       }
     },
 
@@ -1970,15 +1954,14 @@ const PatronusEngine = (() => {
     },
 
     updateCountdown(dt) {
-      // Ritmo sereno de nado/planeo (sin sacudidas laterales)
-      this.swimPhase += dt * 2.8;
+      this.swimPhase += dt * 3.1;
 
       if (this.state === "roaming") {
         this.alpha = Math.min(0.9, this.alpha + dt * 0.95);
         this.stateTimer -= dt;
 
         if (playEvent.active) {
-          const orbitAng = playEvent.timer * 2.0;
+          const orbitAng = playEvent.timer * 2.05;
           const rad = W < 480 ? 38 : 50;
           const px = playEvent.cx + Math.cos(orbitAng) * rad;
           const py = playEvent.cy + Math.sin(orbitAng * 1.2) * (rad * 0.65);
@@ -1992,10 +1975,10 @@ const PatronusEngine = (() => {
           this.steerToward(this.tx, this.ty, dt, 0.98, 2.0);
         }
 
-        this.updateTrail();
+        this.updateTrail(dt, true);
 
         if (Math.random() < dt * 14) {
-          const tailPt = this.trail[Math.min(this.trail.length - 1, 6)];
+          const tailPt = this.trail[Math.min(this.trail.length - 1, 10)];
           spawnWisp(
             tailPt.x + rand(-4, 4),
             tailPt.y + rand(-4, 4),
@@ -2018,7 +2001,7 @@ const PatronusEngine = (() => {
       } else if (this.state === "submerging") {
         this.stateTimer -= dt;
         this.steerToward(this.diveX, this.diveY + 12, dt, 0.72, 3.8, false);
-        this.updateTrail();
+        this.updateTrail(dt, false);
         this.alpha = clamp(this.stateTimer / 1.05, 0, 0.9);
 
         if (Math.random() < dt * 22) {
@@ -2047,7 +2030,7 @@ const PatronusEngine = (() => {
           this.x = spot.x;
           this.y = spot.y + 10;
           this.angle = rand(-Math.PI * 0.75, -Math.PI * 0.25);
-          this.trail = Array.from({ length: 10 }, () => ({ x: this.x, y: this.y }));
+          this.trail = Array.from({ length: 16 }, () => ({ x: this.x, y: this.y }));
           const next = pickCountdownPoint(true);
           this.tx = next.x;
           this.ty = next.y;
@@ -2060,7 +2043,7 @@ const PatronusEngine = (() => {
         const progress = 1 - clamp(this.stateTimer / 1.25, 0, 1);
         this.alpha = progress * 0.9;
         this.steerToward(this.tx, this.ty, dt, 0.9, 2.2);
-        this.updateTrail();
+        this.updateTrail(dt, true);
 
         if (Math.random() < dt * 20) {
           spawnWisp(
@@ -2082,7 +2065,7 @@ const PatronusEngine = (() => {
     },
 
     updateAwaiting(dt) {
-      this.swimPhase += dt * 2.8;
+      this.swimPhase += dt * 3.1;
       if (this.state === "roaming" || this.state === "emerging") {
         this.state = "submerging";
         this.stateTimer = 0.9;
@@ -2094,7 +2077,7 @@ const PatronusEngine = (() => {
         this.stateTimer -= dt;
         this.alpha = Math.max(0, this.alpha - dt * 1.4);
         this.y += 18 * dt;
-        this.updateTrail();
+        this.updateTrail(dt, false);
         if (this.alpha <= 0.01) {
           this.state = "hidden";
         }
@@ -2102,181 +2085,202 @@ const PatronusEngine = (() => {
     },
 
     draw(c) {
-      if (this.alpha <= 0.01) return;
-      const s = W < 480 ? 0.9 : 1.06;
+      if (this.alpha <= 0.01 || this.trail.length < 10) return;
+      const s = W < 480 ? 0.88 : 1.04;
       const a = this.alpha;
-      const facing = this.facing || 1;
-      const pitch = clamp(Math.atan2(this.vy, Math.abs(this.vx) + 18), -0.46, 0.46);
-      const stride = Math.sin(this.swimPhase);
-      const flex = stride * 1.1; // Muy sutil arqueo natural al planear
 
       c.save();
       c.globalCompositeOperation = "lighter";
 
-      // 1. Halo etéreo plateado-azulado alrededor de la nutria
-      const halo = c.createRadialGradient(this.x, this.y, 0, this.x, this.y, 34 * s);
-      halo.addColorStop(0, `rgba(225, 247, 255, ${(a * 0.32).toFixed(3)})`);
-      halo.addColorStop(0.5, `rgba(130, 204, 255, ${(a * 0.15).toFixed(3)})`);
-      halo.addColorStop(1, "rgba(110, 185, 245, 0)");
-      c.fillStyle = halo;
-      c.beginPath();
-      c.arc(this.x, this.y, 34 * s, 0, Math.PI * 2);
-      c.fill();
-
-      // 2. Cola larga y gruesa en la base afinándose suavemente hacia atrás (estela natural)
-      if (this.trail.length >= 4) {
-        const leftT = [];
-        const rightT = [];
-        for (let i = 0; i < this.trail.length; i++) {
-          const cur = this.trail[i];
-          const prev = this.trail[Math.max(0, i - 1)];
-          const next = this.trail[Math.min(this.trail.length - 1, i + 1)];
-          const dx = prev.x - next.x;
-          const dy = prev.y - next.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len;
-          const ny = dx / len;
-          const t = i / (this.trail.length - 1);
-          const w = (4.2 * Math.pow(1 - t, 1.35) + 0.35) * s;
-          leftT.push({ x: cur.x + nx * w, y: cur.y + ny * w });
-          rightT.push({ x: cur.x - nx * w, y: cur.y - ny * w });
-        }
-
+      // 1. Halo de bruma plateada-azulada alrededor del cuerpo (acorde al estilo del fénix)
+      for (let i = 0; i < this.trail.length; i += 3) {
+        const pt = this.trail[i];
+        const t = i / (this.trail.length - 1);
+        const r = 20 * (1 - t * 0.5) * s;
+        const grad = c.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+        grad.addColorStop(0, `rgba(220, 246, 255, ${(a * 0.25 * (1 - t * 0.55)).toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(130, 204, 255, ${(a * 0.13 * (1 - t * 0.65)).toFixed(3)})`);
+        grad.addColorStop(1, "rgba(110, 185, 245, 0)");
+        c.fillStyle = grad;
         c.beginPath();
-        c.moveTo(leftT[0].x, leftT[0].y);
-        for (let i = 1; i < leftT.length; i++) c.lineTo(leftT[i].x, leftT[i].y);
-        for (let i = rightT.length - 1; i >= 0; i--) c.lineTo(rightT[i].x, rightT[i].y);
-        c.closePath();
-
-        const tailGrad = c.createLinearGradient(
-          this.trail[0].x,
-          this.trail[0].y,
-          this.trail[this.trail.length - 1].x,
-          this.trail[this.trail.length - 1].y
-        );
-        tailGrad.addColorStop(0, `rgba(210, 240, 255, ${(a * 0.72).toFixed(3)})`);
-        tailGrad.addColorStop(0.55, `rgba(155, 218, 255, ${(a * 0.42).toFixed(3)})`);
-        tailGrad.addColorStop(1, "rgba(120, 198, 250, 0)");
-        c.fillStyle = tailGrad;
+        c.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         c.fill();
       }
 
-      // 3. Silueta anatómica de nutria de perfil (siempre erguida hacia arriba)
-      c.translate(this.x, this.y);
-      c.scale(facing, 1);
-      c.rotate(pitch);
+      // 2. Cuerpo mamífero unificado visto desde arriba (las 4 patitas nacen de la misma silueta sin cortes)
+      const widths = [
+        4.4, // 0: base cabeza
+        4.2, // 1: cuello definido
+        6.0, // 2: pecho
+        7.3, // 3: hombros (de aquí nacen las patas delanteras)
+        7.2, // 4: torso superior
+        6.4, // 5: cintura
+        6.8, // 6: cadera redondeada
+        6.2, // 7: base trasera (de aquí nacen las patas traseras)
+        4.6, // 8: base gruesa de la cola
+        3.7, // 9: cola
+        2.9, // 10
+        2.2, // 11
+        1.6, // 12
+        1.1, // 13
+        0.7, // 14
+        0.3, // 15: punta de cola
+      ];
+      const leftPts = [];
+      const rightPts = [];
+      const norms = [];
+      const tangs = [];
 
-      // Patas traseras y delanteras lejanas (ligeramente más suaves para dar profundidad)
-      c.strokeStyle = `rgba(176, 226, 255, ${(a * 0.56).toFixed(3)})`;
-      c.lineCap = "round";
-      c.lineJoin = "round";
+      for (let i = 0; i < this.trail.length; i++) {
+        const cur = this.trail[i];
+        const prev = this.trail[Math.max(0, i - 1)];
+        const next = this.trail[Math.min(this.trail.length - 1, i + 1)];
+        const dx = prev.x - next.x;
+        const dy = prev.y - next.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const tx = dx / len;
+        const ty = dy / len;
+        const nx = -ty;
+        const ny = tx;
+        const w = (widths[i] || 1) * s;
+        tangs.push({ x: tx, y: ty });
+        norms.push({ x: nx, y: ny });
+        leftPts.push({ x: cur.x + nx * w, y: cur.y + ny * w });
+        rightPts.push({ x: cur.x - nx * w, y: cur.y - ny * w });
+      }
 
-      // Pata delantera lejana
-      c.lineWidth = 3.0 * s;
+      // Patita definida integrada orgánicamente en la misma silueta del cuerpo (con curva de nado)
+      const drawPawLobe = (sideSign, segIdx, outReach, fwdOffset, amp, phaseOffset, reverseDir) => {
+        const cur = this.trail[segIdx];
+        const n = norms[segIdx];
+        const t = tangs[segIdx];
+        const stroke = Math.sin(this.swimPhase + phaseOffset) * sideSign;
+        const reach = (widths[segIdx] + outReach + stroke * amp * 0.28) * s;
+        const sweep = (fwdOffset + stroke * amp) * s;
+        const baseW = widths[segIdx] * s;
+
+        // Punta definida de la patita (las traseras barridas hacia atrás al nadar)
+        const tipX = cur.x + n.x * sideSign * reach + t.x * sweep;
+        const tipY = cur.y + n.y * sideSign * reach + t.y * sweep;
+
+        // Curvas cúbicas para definir la patita sin verse chata ni separada del cuerpo
+        const leadDir = reverseDir ? -1 : 1;
+        const c1x = cur.x + n.x * sideSign * (baseW + outReach * 0.55 * s) + t.x * (sweep * 0.45 + leadDir * 2.2 * s);
+        const c1y = cur.y + n.y * sideSign * (baseW + outReach * 0.55 * s) + t.y * (sweep * 0.45 + leadDir * 2.2 * s);
+        const c2x = tipX + t.x * (leadDir * 1.9 * s);
+        const c2y = tipY + t.y * (leadDir * 1.9 * s);
+
+        const c3x = tipX - t.x * (leadDir * 2.1 * s);
+        const c3y = tipY - t.y * (leadDir * 2.1 * s);
+        const c4x = cur.x + n.x * sideSign * (baseW + outReach * 0.22 * s) + t.x * (sweep * 0.6 - leadDir * 1.8 * s);
+        const c4y = cur.y + n.y * sideSign * (baseW + outReach * 0.22 * s) + t.y * (sweep * 0.6 - leadDir * 1.8 * s);
+
+        const nextIdx = reverseDir ? segIdx - 1 : segIdx + 1;
+        const endPt = sideSign === 1 ? leftPts[nextIdx] : rightPts[nextIdx];
+
+        c.bezierCurveTo(c1x, c1y, c2x, c2y, tipX, tipY);
+        c.bezierCurveTo(c3x, c3y, c4x, c4y, endPt.x, endPt.y);
+      };
+
       c.beginPath();
-      c.moveTo(8 * s, 3 * s);
-      c.quadraticCurveTo(11 * s, (7.5 - stride * 1.4) * s, (15 + stride * 1.8) * s, (8.5 - stride * 1.2) * s);
-      c.stroke();
+      c.moveTo(leftPts[0].x, leftPts[0].y);
+      for (let i = 1; i < leftPts.length; i++) {
+        if (i === 3) {
+          c.lineTo(leftPts[2].x, leftPts[2].y);
+          // Patas delanteras: un poco más definidas y con suave movimiento de brazada
+          drawPawLobe(1, 3, 6.0, -0.4, 2.7, 0, false);
+          i = 4;
+        } else if (i === 7) {
+          c.lineTo(leftPts[6].x, leftPts[6].y);
+          // Patas traseras: estiradas ligeramente hacia atrás como aletas al nadar
+          drawPawLobe(1, 7, 5.2, -7.2, 0.9, Math.PI * 0.85, false);
+          i = 8;
+        } else {
+          c.lineTo(leftPts[i].x, leftPts[i].y);
+        }
+      }
 
-      // Pata trasera lejana
-      c.lineWidth = 3.4 * s;
-      c.beginPath();
-      c.moveTo(-10 * s, 3 * s);
-      c.quadraticCurveTo(-14 * s, (7.5 + stride * 1.2) * s, (-19 - stride * 1.6) * s, (7.8 + stride * 1.2) * s);
-      c.stroke();
-
-      // Cuerpo esbelto de nutria (lomo arqueado + pecho + cuello definido)
-      c.beginPath();
-      c.moveTo(13.5 * s, -4.5 * s); // nuca
-      c.bezierCurveTo(6 * s, (-8.5 - flex) * s, -6 * s, (-9.2 - flex) * s, -15 * s, -2.8 * s); // lomo arqueado a cadera
-      c.bezierCurveTo(-17.5 * s, 0.5 * s, -15.5 * s, 5.2 * s, -10 * s, 5.4 * s); // muslo trasero
-      c.bezierCurveTo(-3 * s, 5.8 * s, 4 * s, 5.5 * s, 10.5 * s, 4.4 * s); // vientre y pecho
-      c.quadraticCurveTo(15.5 * s, 2.8 * s, 16.5 * s, -0.8 * s); // garganta
+      for (let i = rightPts.length - 1; i >= 0; i--) {
+        if (i === 7) {
+          c.lineTo(rightPts[8].x, rightPts[8].y);
+          drawPawLobe(-1, 7, 5.2, -7.2, 0.9, Math.PI * 0.85, true);
+          i = 6;
+        } else if (i === 3) {
+          c.lineTo(rightPts[4].x, rightPts[4].y);
+          drawPawLobe(-1, 3, 6.0, -0.4, 2.7, 0, true);
+          i = 2;
+        } else {
+          c.lineTo(rightPts[i].x, rightPts[i].y);
+        }
+      }
       c.closePath();
 
-      const torsoGrad = c.createLinearGradient(18 * s, -8 * s, -16 * s, 7 * s);
-      torsoGrad.addColorStop(0, `rgba(246, 253, 255, ${(a * 0.88).toFixed(3)})`);
-      torsoGrad.addColorStop(0.5, `rgba(190, 232, 255, ${(a * 0.7).toFixed(3)})`);
-      torsoGrad.addColorStop(1, `rgba(132, 204, 252, ${(a * 0.48).toFixed(3)})`);
-      c.fillStyle = torsoGrad;
+      const bodyGrad = c.createLinearGradient(
+        this.trail[0].x,
+        this.trail[0].y,
+        this.trail[this.trail.length - 1].x,
+        this.trail[this.trail.length - 1].y
+      );
+      bodyGrad.addColorStop(0, `rgba(246, 253, 255, ${(a * 0.88).toFixed(3)})`);
+      bodyGrad.addColorStop(0.42, `rgba(186, 232, 255, ${(a * 0.72).toFixed(3)})`);
+      bodyGrad.addColorStop(0.75, `rgba(136, 208, 252, ${(a * 0.44).toFixed(3)})`);
+      bodyGrad.addColorStop(1, `rgba(115, 192, 248, ${(a * 0.1).toFixed(3)})`);
+      c.fillStyle = bodyGrad;
       c.fill();
 
-      c.strokeStyle = `rgba(240, 250, 255, ${(a * 0.72).toFixed(3)})`;
+      c.strokeStyle = `rgba(240, 251, 255, ${(a * 0.62).toFixed(3)})`;
       c.lineWidth = 1.15 * s;
       c.stroke();
 
-      // Brillo interior suave en el lomo (efecto Patronus translúcido)
-      c.strokeStyle = `rgba(255, 255, 255, ${(a * 0.55).toFixed(3)})`;
-      c.lineWidth = 1.5 * s;
-      c.beginPath();
-      c.moveTo(11 * s, -4.8 * s);
-      c.bezierCurveTo(4 * s, (-7.4 - flex) * s, -5 * s, (-7.6 - flex) * s, -12 * s, -2.5 * s);
-      c.stroke();
+      // 3. Cabeza de nutria vista desde arriba (cráneo redondeado, hocico, dos orejitas y bigotes)
+      const head = this.trail[0];
+      const neck = this.trail[1];
+      const headAng = Math.atan2(head.y - neck.y, head.x - neck.x);
 
-      // Pata delantera cercana (con patita palmeada sutil)
-      c.strokeStyle = `rgba(232, 248, 255, ${(a * 0.82).toFixed(3)})`;
-      c.lineWidth = 3.3 * s;
+      c.save();
+      c.translate(head.x, head.y);
+      c.rotate(headAng);
+
+      // Dos orejitas redondas simétricas a los lados de la cabeza
+      c.fillStyle = `rgba(222, 246, 255, ${(a * 0.9).toFixed(3)})`;
       c.beginPath();
-      c.moveTo(9.5 * s, 3.2 * s);
-      c.quadraticCurveTo(12.5 * s, (8.2 + stride * 1.4) * s, (16.5 - stride * 1.6) * s, (9.4 + stride * 1.1) * s);
-      c.stroke();
-      c.fillStyle = `rgba(238, 251, 255, ${(a * 0.84).toFixed(3)})`;
-      c.beginPath();
-      c.ellipse((17.3 - stride * 1.6) * s, (9.5 + stride * 1.1) * s, 2.4 * s, 1.5 * s, 0.25, 0, Math.PI * 2);
+      c.ellipse(-1.2 * s, -5.8 * s, 2.3 * s, 2.1 * s, -0.35, 0, Math.PI * 2);
+      c.ellipse(-1.2 * s, 5.8 * s, 2.3 * s, 2.1 * s, 0.35, 0, Math.PI * 2);
       c.fill();
 
-      // Pata trasera cercana (muslo y patita nadadora)
-      c.strokeStyle = `rgba(224, 245, 255, ${(a * 0.78).toFixed(3)})`;
-      c.lineWidth = 3.6 * s;
-      c.beginPath();
-      c.moveTo(-9.5 * s, 3.5 * s);
-      c.quadraticCurveTo(-13.5 * s, (8.4 - stride * 1.2) * s, (-18.8 + stride * 1.5) * s, (8.8 - stride * 1.1) * s);
-      c.stroke();
-      c.fillStyle = `rgba(232, 249, 255, ${(a * 0.8).toFixed(3)})`;
-      c.beginPath();
-      c.ellipse((-20 + stride * 1.5) * s, (9.0 - stride * 1.1) * s, 2.8 * s, 1.5 * s, -0.15, 0, Math.PI * 2);
-      c.fill();
-
-      // Cabeza redondeada de nutria + hocico tierno + orejita redonda
+      // Cráneo redondeado y ancho de nutria
       c.fillStyle = `rgba(246, 253, 255, ${(a * 0.94).toFixed(3)})`;
       c.beginPath();
-      c.ellipse(18.2 * s, -4.4 * s, 6.2 * s, 4.7 * s, -0.12, 0, Math.PI * 2);
+      c.ellipse(2.6 * s, 0, 6.8 * s, 5.7 * s, 0, 0, Math.PI * 2);
       c.fill();
 
-      // Hocico redondeado
+      // Hocico redondeado frontal
+      c.fillStyle = `rgba(250, 254, 255, ${(a * 0.96).toFixed(3)})`;
       c.beginPath();
-      c.ellipse(23.2 * s, -3.2 * s, 3.3 * s, 2.6 * s, 0.08, 0, Math.PI * 2);
+      c.ellipse(7.8 * s, 0, 3.2 * s, 3.4 * s, 0, 0, Math.PI * 2);
       c.fill();
 
-      // Orejita redonda superior
-      c.fillStyle = `rgba(222, 246, 255, ${(a * 0.92).toFixed(3)})`;
+      // Naricita sutil azul perlado
+      c.fillStyle = `rgba(130, 198, 248, ${(a * 0.85).toFixed(3)})`;
       c.beginPath();
-      c.arc(14.8 * s, -8.3 * s, 2.2 * s, 0, Math.PI * 2);
+      c.ellipse(10.3 * s, 0, 1.15 * s, 1.45 * s, 0, 0, Math.PI * 2);
       c.fill();
 
-      // Naricita y brillito de ojo sutil
-      c.fillStyle = `rgba(120, 190, 245, ${(a * 0.85).toFixed(3)})`;
-      c.beginPath();
-      c.arc(25.8 * s, -3.5 * s, 1.05 * s, 0, Math.PI * 2);
-      c.fill();
-
-      c.fillStyle = `rgba(95, 165, 230, ${(a * 0.72).toFixed(3)})`;
-      c.beginPath();
-      c.arc(20.6 * s, -5.2 * s, 0.95 * s, 0, Math.PI * 2);
-      c.fill();
-
-      // Bigotes finísimos y delicados hacia atrás
+      // Bigotes finísimos hacia los costados
       c.strokeStyle = `rgba(240, 251, 255, ${(a * 0.56).toFixed(3)})`;
-      c.lineWidth = 0.7 * s;
-      c.beginPath();
-      c.moveTo(23.5 * s, -2.2 * s);
-      c.lineTo(19.2 * s, 0.8 * s);
-      c.moveTo(23.8 * s, -1.6 * s);
-      c.lineTo(20.4 * s, 2.2 * s);
-      c.moveTo(23.6 * s, -3.1 * s);
-      c.lineTo(18.8 * s, -1.5 * s);
-      c.stroke();
+      c.lineWidth = 0.75 * s;
+      [-1, 1].forEach((side) => {
+        c.beginPath();
+        c.moveTo(8.0 * s, side * 2.2 * s);
+        c.lineTo(10.8 * s, side * 6.8 * s);
+        c.moveTo(7.0 * s, side * 2.8 * s);
+        c.lineTo(8.4 * s, side * 8.0 * s);
+        c.moveTo(5.8 * s, side * 3.0 * s);
+        c.lineTo(5.6 * s, side * 7.6 * s);
+        c.stroke();
+      });
 
+      c.restore();
       c.restore();
     },
   };
@@ -2746,7 +2750,7 @@ const PatronusEngine = (() => {
       }
     }
 
-    otter.updateTrail();
+    otter.updateTrail(dt, true);
     phoenix.updateTail();
 
     if (Math.random() < dt * 10) {
@@ -2763,6 +2767,14 @@ const PatronusEngine = (() => {
      EFECTOS AUXILIARES: ONDAS DE AGUA, PLUMAS FLOTANTES Y PARTÍCULAS
      ------------------------------------------------------------------------ */
   function updateEffects(dt) {
+    for (let i = wakes.length - 1; i >= 0; i--) {
+      const wk = wakes[i];
+      wk.age += dt;
+      if (wk.age >= wk.duration) {
+        wakes.splice(i, 1);
+      }
+    }
+
     for (let i = ripples.length - 1; i >= 0; i--) {
       const r = ripples[i];
       r.age += dt;
@@ -2808,6 +2820,44 @@ const PatronusEngine = (() => {
   function drawEffects(c) {
     c.save();
     c.globalCompositeOperation = "lighter";
+
+    // Pequeñas ondas de agua en V que se abren suavemente al paso de la nutria
+    for (const wk of wakes) {
+      const p = wk.age / wk.duration;
+      const ease = 1 - Math.pow(1 - p, 2);
+      const alpha = (1 - p) * 0.44;
+      const spread = (9 + ease * 20) * wk.scale;
+      const back = (5 + ease * 15) * wk.scale;
+
+      c.save();
+      c.translate(wk.x, wk.y);
+      c.rotate(wk.angle);
+
+      // Dos arcos laterales tipo estela de agua
+      c.strokeStyle = `rgba(176, 230, 255, ${alpha.toFixed(3)})`;
+      c.lineWidth = (1.35 - p * 0.6) * wk.scale;
+      c.lineCap = "round";
+      [-1, 1].forEach((side) => {
+        c.beginPath();
+        c.moveTo(2 * wk.scale, side * (4 + ease * 5) * wk.scale);
+        c.quadraticCurveTo(
+          -back * 0.45,
+          side * (spread * 0.72),
+          -back,
+          side * spread
+        );
+        c.stroke();
+      });
+
+      // Sutil onda ovalada central desvaneciéndose
+      c.strokeStyle = `rgba(198, 238, 255, ${(alpha * 0.52).toFixed(3)})`;
+      c.lineWidth = 0.85 * wk.scale;
+      c.beginPath();
+      c.ellipse(-back * 0.35, 0, (4 + ease * 11) * wk.scale, (6 + ease * 14) * wk.scale, 0, 0, Math.PI * 2);
+      c.stroke();
+
+      c.restore();
+    }
 
     for (const r of ripples) {
       for (let ring = 0; ring < 2; ring++) {
@@ -2910,7 +2960,7 @@ const PatronusEngine = (() => {
       otter.y = oy;
       otter.alpha = clamp(p < 0.2 ? p / 0.2 : 0.95, 0, 0.95);
       otter.swimPhase += dt * 3.8;
-      otter.updateTrail();
+      otter.updateTrail(dt, true);
 
       const fx = cx + Math.cos(baseAngle - Math.PI * 0.15) * radius;
       const fy = cy + Math.sin(baseAngle - Math.PI * 0.15) * radius * 0.78;
@@ -3024,6 +3074,7 @@ const PatronusEngine = (() => {
         phoenix.state === "hidden" &&
         wisps.length === 0 &&
         ripples.length === 0 &&
+        wakes.length === 0 &&
         feathers.length === 0
       ) {
         ctx.clearRect(0, 0, W, H);
@@ -3105,6 +3156,7 @@ const PatronusEngine = (() => {
 
     mode = "content_sides";
     ripples.length = 0;
+    wakes.length = 0;
     feathers.length = 0;
 
     const leftStart = pickSideLanePoint("left");
@@ -3148,9 +3200,8 @@ const PatronusEngine = (() => {
     otter.y = startOy;
     otter.vx = 40;
     otter.vy = -20;
-    otter.facing = 1;
     otter.alpha = 0;
-    otter.trail = Array.from({ length: 10 }, () => ({ x: startOx, y: startOy }));
+    otter.trail = Array.from({ length: 16 }, () => ({ x: startOx, y: startOy }));
 
     const startFx = W * 0.86;
     const startFy = H * 0.3;
@@ -3170,6 +3221,7 @@ const PatronusEngine = (() => {
     }
     wisps.length = 0;
     ripples.length = 0;
+    wakes.length = 0;
     feathers.length = 0;
     if (ctx) ctx.clearRect(0, 0, W, H);
   }

@@ -1,13 +1,9 @@
 :root {
-  --bg: #0e0b16;
   --bg-deep: #090611;
-  --bg-card: rgba(20, 15, 32, 0.9);
-  --bg-card-solid: #161026;
   --gold: #d4af37;
   --gold-light: #f6e27a;
   --gold-dim: rgba(212, 175, 55, 0.35);
   --parchment: #f4e8c1;
-  --parchment-deep: #e2cfa0;
   --parchment-edge: #c7ad73;
   --ink: #2b1d0e;
   --ink-soft: #5c4328;
@@ -16,7 +12,6 @@
   --crimson-dark: #5e1015;
   --shadow-gold: 0 0 32px rgba(212, 175, 55, 0.16);
   --radius-lg: 20px;
-  --radius-md: 14px;
   --turntable-offset: 14px;
   --turntable-size: 66px;
 
@@ -508,22 +503,6 @@ h1, h2, h3, h4 {
 .btn-ghost:hover {
   background: rgba(212, 175, 55, 0.2);
   transform: translateY(-1px);
-}
-
-.btn-link-subtle {
-  margin-top: 14px;
-  background: transparent;
-  border: none;
-  color: rgba(244, 232, 193, 0.4);
-  font-family: 'Crimson Text', serif;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.btn-link-subtle:hover {
-  color: var(--gold);
 }
 
 /* ===========================
@@ -1180,16 +1159,6 @@ h1, h2, h3, h4 {
 .parchment-corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
 .parchment-corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 
-.parchment-date {
-  font-family: 'Cinzel', serif;
-  font-size: 0.76rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  text-align: right;
-  margin-bottom: 14px;
-}
-
 .parchment-greeting {
   font-family: 'Great Vibes', cursive;
   font-size: 2rem;
@@ -1674,17 +1643,6 @@ h1, h2, h3, h4 {
   min-height: 0;
 }
 
-.sheet-title {
-  font-family: 'Great Vibes', cursive;
-  font-size: clamp(1.25rem, 4.2vw, 1.55rem);
-  font-weight: 400;
-  color: #5b1b1d;
-  line-height: 1.05;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .sheet-num {
   font-family: 'Cinzel', serif;
   font-size: 0.62rem;
@@ -1726,10 +1684,6 @@ h1, h2, h3, h4 {
 
 .collage-row--feature {
   grid-template-columns: 1fr 1fr;
-}
-
-.collage-row--top-pair {
-  grid-template-columns: 1.06fr 0.94fr;
 }
 
 .collage-row--trio {
@@ -1845,21 +1799,6 @@ h1, h2, h3, h4 {
   display: block;
   border-radius: 2px;
   background: #171226;
-}
-
-.scrap-polaroid__cap {
-  position: absolute;
-  left: 5px;
-  right: 5px;
-  bottom: 2px;
-  font-family: 'Crimson Text', serif;
-  font-style: italic;
-  font-size: 0.68rem;
-  color: var(--ink-soft);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* Cinta decorativa (washi tape pergamino/dorado) */
@@ -2132,23 +2071,6 @@ h1, h2, h3, h4 {
 .scrapbook-nav-btn {
   padding: 7px 16px;
   font-size: 0.78rem;
-}
-
-.scrapbook-page-label {
-  font-family: 'Cinzel', serif;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(246, 226, 122, 0.72);
-}
-
-.memory-date {
-  display: inline-block;
-  font-family: 'Cinzel', serif;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold-light);
 }
 
 /* ==========================================
@@ -2569,33 +2491,6 @@ h1, h2, h3, h4 {
   transform: scale(0.97);
 }
 
-/* Toast */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%) translateY(20px);
-  background: rgba(22, 16, 36, 0.96);
-  border: 1px solid var(--gold);
-  color: var(--gold-light);
-  padding: 10px 20px;
-  border-radius: 999px;
-  font-family: 'Cinzel', serif;
-  font-size: 0.84rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 80;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  text-align: center;
-  max-width: calc(100% - 32px);
-}
-
-.toast.is-visible {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
 /* ===========================
    RESPONSIVE (MÓVIL PEQUEÑO)
    =========================== */
@@ -2708,10 +2603,6 @@ h1, h2, h3, h4 {
 
   .scrap-polaroid {
     padding: 4px 4px 16px;
-  }
-
-  .scrap-polaroid__cap {
-    font-size: 0.62rem;
   }
 
   .scrap-note {
